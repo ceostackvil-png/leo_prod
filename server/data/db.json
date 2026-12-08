@@ -953743,6 +953743,201 @@
   ],
   "orders": [
     {
+      "id": "LEO-96636",
+      "placedAt": "2026-11-18T06:51:06.580Z",
+      "createdAt": "2026-11-18T06:51:06.580Z",
+      "status": "PLACED",
+      "orderStatus": "PLACED",
+      "paymentMethod": "Cash On Delivery",
+      "paymentStatus": "UNPAID",
+      "courier": "Delhivery Express",
+      "trackingNumber": "DEL-984666580",
+      "tracking": {
+        "carrier": "Delhivery Express",
+        "trackingNumber": "DEL-984666580",
+        "currentStep": 1,
+        "history": [
+          {
+            "status": "Order Placed",
+            "location": "LEO Core System",
+            "time": "Just now",
+            "completed": true
+          },
+          {
+            "status": "Processing",
+            "location": "LEO Center",
+            "time": "Pending",
+            "completed": false
+          },
+          {
+            "status": "Shipped",
+            "location": "Transit Hub",
+            "time": "Pending",
+            "completed": false
+          },
+          {
+            "status": "Out for Delivery",
+            "location": "Local Station",
+            "time": "Pending",
+            "completed": false
+          },
+          {
+            "status": "Delivered",
+            "location": "Destination",
+            "time": "Pending",
+            "completed": false
+          }
+        ]
+      },
+      "customerEmail": "surendravyas897@gmail.com",
+      "shippingAddress": {
+        "fullName": "surendra vyas",
+        "phone": "8978765897",
+        "addressLine": "vijaywada",
+        "city": "Vijayawada",
+        "state": "andhar pradesh",
+        "pincode": "520013"
+      },
+      "items": [
+        {
+          "id": "sf-xl-seed",
+          "productId": "leo-sf-1",
+          "title": "Stay Fluid Premium T-Shirt",
+          "slug": "stay-fluid-premium-t-shirt",
+          "price": 1399,
+          "mrp": 1699,
+          "discount": "₹300 OFF",
+          "color": "Electric Violet",
+          "size": "XL",
+          "image": "/images/stay_fluid_violet_tee.jpg",
+          "quantity": 1
+        },
+        {
+          "id": "sf-m-seed",
+          "productId": "leo-sf-1",
+          "title": "Stay Fluid Premium T-Shirt",
+          "slug": "stay-fluid-premium-t-shirt",
+          "price": 1399,
+          "mrp": 1699,
+          "discount": "₹300 OFF",
+          "color": "Electric Violet",
+          "size": "M",
+          "stockLeft": 6,
+          "image": "/images/stay_fluid_violet_tee.jpg",
+          "quantity": 1
+        },
+        {
+          "id": "leo-5391274475686-Black-M-1794981683735",
+          "productId": "leo-5391274475686",
+          "title": "Wanderer - Travel Hoodie",
+          "slug": "wanderer",
+          "price": 2599,
+          "mrp": 3999,
+          "discount": "35% OFF",
+          "color": "Black",
+          "size": "M",
+          "image": "/images/products/Black_PDP_1.png",
+          "quantity": 2
+        }
+      ],
+      "subtotal": 7996,
+      "discount": 0,
+      "couponApplied": null,
+      "shippingFee": 0,
+      "totalAmount": 7996,
+      "customerName": "surendra vyas",
+      "customerPhone": "8978765897",
+      "customer": {
+        "name": "surendra vyas",
+        "email": "surendravyas897@gmail.com",
+        "phone": "8978765897"
+      }
+    },
+    {
+      "id": "LEO-67852",
+      "placedAt": "2026-11-07T06:40:58.919Z",
+      "createdAt": "2026-11-07T06:40:58.919Z",
+      "status": "PLACED",
+      "orderStatus": "PLACED",
+      "paymentMethod": "Cash On Delivery",
+      "paymentStatus": "UNPAID",
+      "courier": "Delhivery Express",
+      "trackingNumber": "DEL-033658919",
+      "tracking": {
+        "carrier": "Delhivery Express",
+        "trackingNumber": "DEL-033658919",
+        "currentStep": 1,
+        "history": [
+          {
+            "status": "Order Placed",
+            "location": "LEO Core System",
+            "time": "Just now",
+            "completed": true
+          },
+          {
+            "status": "Processing",
+            "location": "LEO Center",
+            "time": "Pending",
+            "completed": false
+          },
+          {
+            "status": "Shipped",
+            "location": "Transit Hub",
+            "time": "Pending",
+            "completed": false
+          },
+          {
+            "status": "Out for Delivery",
+            "location": "Local Station",
+            "time": "Pending",
+            "completed": false
+          },
+          {
+            "status": "Delivered",
+            "location": "Destination",
+            "time": "Pending",
+            "completed": false
+          }
+        ]
+      },
+      "customerEmail": "surendravyas098@gmail.com",
+      "shippingAddress": {
+        "fullName": "Surendra Vyas",
+        "phone": "8978765897",
+        "addressLine": "KL Deemed to be university, Vaddeswaram,Guntur District",
+        "city": "VIJAYAWADA",
+        "state": "Karnataka",
+        "pincode": "522502"
+      },
+      "items": [
+        {
+          "id": "leo-8377047384230-Navy Blue-M-1794033622434",
+          "productId": "leo-8377047384230",
+          "title": "leo Classic Polo T-Shirt",
+          "slug": "classic-polo-t-shirt",
+          "price": 799,
+          "mrp": 1499,
+          "discount": "47% OFF",
+          "color": "Navy Blue",
+          "size": "M",
+          "image": "/images/products/POLOPDP-5_5c355606-1884-4943-b73a-f1503bc04014.jpg",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 799,
+      "discount": 80,
+      "couponApplied": "B2G10",
+      "shippingFee": 0,
+      "totalAmount": 719,
+      "customerName": "Surendra Vyas",
+      "customerPhone": "8978765897",
+      "customer": {
+        "name": "Surendra Vyas",
+        "email": "surendravyas098@gmail.com",
+        "phone": "8978765897"
+      }
+    },
+    {
       "id": "LEO-91036",
       "txnid": "EB_1793769131740_3483",
       "customerId": null,

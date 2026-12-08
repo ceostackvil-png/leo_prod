@@ -9,6 +9,7 @@ const BrandLogo = ({
   variant = 'dark', // 'dark' for dark backgrounds (white text), 'light' for light backgrounds (dark text)
   subtitle = 'THE KING',
   size = 'sm', // 'xs', 'sm', 'md', 'lg'
+  stackedOnMobile = false,
   className = ''
 }) => {
   const isLight = variant === 'light';
@@ -23,11 +24,11 @@ const BrandLogo = ({
       gap: 'gap-2.5',
     },
     sm: {
-      emblem: 'w-11 h-11 sm:w-12 sm:h-12 lg:w-[48px] lg:h-[48px]',
-      border: isLight ? 'border-2 lg:border-[2.5px] border-[#181B2D]' : 'border-0',
-      title: 'text-xl sm:text-2xl lg:text-[26px] tracking-[0.22em]',
-      sub: 'text-[8px] sm:text-[9px] tracking-[0.25em] font-semibold mt-0.5',
-      gap: 'gap-2.5 sm:gap-3',
+      emblem: 'w-8 h-8 sm:w-10 sm:h-10 lg:w-[48px] lg:h-[48px]',
+      border: isLight ? 'border-[1.5px] lg:border-[2.5px] border-[#181B2D]' : 'border-0',
+      title: 'text-lg sm:text-xl lg:text-[26px] tracking-[0.22em]',
+      sub: 'text-[7px] sm:text-[8px] lg:text-[9px] tracking-[0.25em] font-semibold mt-0.5',
+      gap: 'gap-2 sm:gap-2.5 lg:gap-3',
     },
     md: {
       emblem: 'w-14 h-14 sm:w-16 sm:h-16',
@@ -48,10 +49,16 @@ const BrandLogo = ({
   const currentSize = sizeMap[size] || sizeMap.sm;
 
   return (
-    <div className={`inline-flex items-center ${currentSize.gap} select-none ${className}`}>
-      {/* 1. Circular LEO Symbol without any yellow background or ring */}
+    <div
+      className={`inline-flex select-none ${
+        stackedOnMobile ? 'flex-col lg:flex-row items-center gap-0.5 lg:gap-3' : `items-center ${currentSize.gap}`
+      } ${className}`}
+    >
+      {/* 1. Circular LEO Symbol */}
       <div
-        className={`relative ${currentSize.emblem} rounded-full ${currentSize.border} flex items-center justify-center bg-black shrink-0 overflow-hidden transition-transform duration-200`}
+        className={`relative ${
+          stackedOnMobile ? 'w-6 h-6 sm:w-7 sm:h-7 lg:w-[48px] lg:h-[48px]' : currentSize.emblem
+        } rounded-full ${currentSize.border} flex items-center justify-center bg-black shrink-0 overflow-hidden transition-transform duration-200`}
       >
         <img
           src="/images/logo (1).png"
@@ -60,21 +67,21 @@ const BrandLogo = ({
         />
       </div>
 
-      {/* 2. Brand Typography Lockup - Bolder and Crisp */}
-      <div className="flex flex-col justify-center text-left leading-none">
+      {/* 2. Brand Typography Lockup */}
+      <div className={`flex flex-col justify-center leading-none ${stackedOnMobile ? 'text-center lg:text-left mt-0.5 lg:mt-0' : 'text-left'}`}>
         <span
-          className={`font-bold uppercase ${currentSize.title} ${
-            isLight ? 'text-[#111827]' : 'text-white'
-          }`}
+          className={`font-bold uppercase ${
+            stackedOnMobile ? 'text-[13px] sm:text-base lg:text-[26px] tracking-[0.22em]' : currentSize.title
+          } ${isLight ? 'text-[#111827]' : 'text-white'}`}
           style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
         >
           LEO
         </span>
         {subtitle && (
           <span
-            className={`font-bold uppercase ${currentSize.sub} ${
-              isLight ? 'text-[#4b5563]' : 'text-gray-300'
-            }`}
+            className={`font-bold uppercase ${
+              stackedOnMobile ? 'hidden lg:inline-block text-[7px] sm:text-[8px] lg:text-[9px] tracking-[0.25em] font-semibold mt-0.5' : currentSize.sub
+            } ${isLight ? 'text-[#4b5563]' : 'text-gray-300'}`}
             style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
           >
             {subtitle}

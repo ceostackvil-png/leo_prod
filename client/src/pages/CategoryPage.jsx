@@ -799,30 +799,6 @@ const CategoryPage = ({ forcedCategory = null, isSearchPage = false }) => {
       {/* App Promotion Banner */}
       <AppPromotion />
 
-      {/* Sticky Bottom Mobile Sort & Filter Bar (Nobero Pattern) */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-gray-200 grid grid-cols-2 divide-x divide-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
-        <button
-          onClick={() => setIsMobileSortOpen(true)}
-          className="py-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-[#212121] active:bg-gray-50 transition-colors"
-        >
-          <ArrowUpDown className="w-4 h-4 text-[#282C3F]" />
-          <span>Sort By</span>
-        </button>
-
-        <button
-          onClick={() => setIsMobileFilterOpen(true)}
-          className="py-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-[#212121] active:bg-gray-50 transition-colors relative"
-        >
-          <SlidersHorizontal className="w-4 h-4 text-[#282C3F]" />
-          <span>Filters</span>
-          {activeFilterCount > 0 && (
-            <span className="bg-[#181B2D] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-              {activeFilterCount}
-            </span>
-          )}
-        </button>
-      </div>
-
       {/* Mobile Sort Bottom Sheet */}
       {isMobileSortOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">

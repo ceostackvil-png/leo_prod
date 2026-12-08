@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 
 const AuthContext = createContext();
 
@@ -15,6 +15,9 @@ export const AuthProvider = ({ children }) => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authStep, setAuthStep] = useState('login'); // 'login', 'otp', 'signup'
   const [phoneOrEmail, setPhoneOrEmail] = useState('');
+  const [signupName, setSignupName] = useState('');
+  const [authPromptMessage, setAuthPromptMessage] = useState('');
+  const pendingCallbackRef = useRef(null);
 
   useEffect(() => {
     try {
@@ -28,38 +31,87 @@ export const AuthProvider = ({ children }) => {
     }
   }, [user]);
 
-  const loginWithPhone = (input) => {
-    setPhoneOrEmail(input);
-    setAuthStep('otp');
+  const openAuthModal = ({ step = 'login', message = '', onSuccess = null } = {}) => {
+    pendingCallbackRef.current = typeof onSuccess === 'function' ? onSuccess : null;
+    setAuthPromptMessage(message);
+    setAuthStep(step);
+    setIsAuthModalOpen(true);
   };
 
-  const verifyOtp = (otp) => {
-    // Simulated OTP verification
-    const newUser = {
+  const closeAuthModal = () => {
+    setIsAuthModalOpen(false);
+    setAuthStep('login');
+    setAuthPromptMessage('');
+    pendingCallbackRef.current = null;
+  };
+
+  const buildUserProfile = ({ name, identifier }) => {
+    const cleanId = (identifier || '').trim();
+    const isEmail = cleanId.includes('@');
+    const resolvedName =
+      (name || '').trim() ||
+      (isEmail ? cleanId.split('@')[0] : 'LEO Shopper');
+
+    return {
       id: `usr_${Date.now()}`,
-      name: phoneOrEmail.includes('@') ? phoneOrEmail.split('@')[0] : 'LEO Shopper',
-      phone: !phoneOrEmail.includes('@') ? phoneOrEmail : '9876543210',
-      email: phoneOrEmail.includes('@') ? phoneOrEmail : 'member@leo.com',
+      name: resolvedName,
+      phone: !isEmail && cleanId ? cleanId : '9876543210',
+      email: isEmail ? cleanId : 'member@leo.com',
       isAdmin: false,
       joinedAt: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
       addresses: [
         {
           id: 'addr-1',
           name: 'Home',
-          fullName: 'LEO Shopper',
+          fullName: resolvedName,
           addressLine: 'Flat 402, Oakwood Residency, Indiranagar',
           city: 'Bengaluru',
           state: 'Karnataka',
           pincode: '560038',
-          phone: '9876543210',
+          phone: !isEmail && cleanId ? cleanId : '9876543210',
           isDefault: true
         }
       ]
     };
+  };
+
+  const loginWithPhone = (input, name = '') => {
+    setPhoneOrEmail(input);
+    if (name) setSignupName(name);
+    setAuthStep('otp');
+  };
+
+  const verifyOtp = (otp) => {
+    const newUser = buildUserProfile({ name: signupName, identifier: phoneOrEmail });
     setUser(newUser);
     setIsAuthModalOpen(false);
     setAuthStep('login');
+    setSignupName('');
+    setAuthPromptMessage('');
+    const cb = pendingCallbackRef.current;
+    pendingCallbackRef.current = null;
+    if (cb) cb(newUser);
     return true;
+  };
+
+  const login = async ({ email }) => {
+    const newUser = buildUserProfile({ identifier: email });
+    setUser(newUser);
+    setIsAuthModalOpen(false);
+    const cb = pendingCallbackRef.current;
+    pendingCallbackRef.current = null;
+    if (cb) cb(newUser);
+    return newUser;
+  };
+
+  const signup = async ({ name, email }) => {
+    const newUser = buildUserProfile({ name, identifier: email });
+    setUser(newUser);
+    setIsAuthModalOpen(false);
+    const cb = pendingCallbackRef.current;
+    pendingCallbackRef.current = null;
+    if (cb) cb(newUser);
+    return newUser;
   };
 
   const logout = () => {
@@ -89,12 +141,19 @@ export const AuthProvider = ({ children }) => {
         setUser,
         isAuthModalOpen,
         setIsAuthModalOpen,
+        openAuthModal,
+        closeAuthModal,
         authStep,
         setAuthStep,
         phoneOrEmail,
         setPhoneOrEmail,
+        signupName,
+        setSignupName,
+        authPromptMessage,
         loginWithPhone,
         verifyOtp,
+        login,
+        signup,
         logout,
         toggleAdmin,
       }}

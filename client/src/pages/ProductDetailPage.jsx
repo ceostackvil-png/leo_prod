@@ -22,13 +22,14 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { useAuth } from '../context/AuthContext';
 import SizeGuideModal from '../components/SizeGuideModal';
+import SelectSizeModal from '../components/SelectSizeModal';
 import ProductCard from '../components/ProductCard';
 import StorefrontContainer from '../components/StorefrontContainer';
 import ProductTrustStrip from '../components/ProductTrustStrip';
 import { api } from '../services/api';
-
-const MANDATORY_SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+import { getProductSizeOptions } from '../utils/sizeUtils';
 
 const OFFERS = [
   { code: 'LEO100', desc: 'Flat ₹100 OFF on orders above ₹999' },
@@ -41,6 +42,7 @@ const ProductDetailPage = () => {
   const navigate = useNavigate();
   const { addToCart, setIsDrawerOpen } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
+  const { user, openAuthModal } = useAuth();
 
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
@@ -48,8 +50,10 @@ const ProductDetailPage = () => {
 
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
-  const [selectedSize, setSelectedSize] = useState('M');
+  const [selectedSize, setSelectedSize] = useState(null);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
+  const [sizeModalMode, setSizeModalMode] = useState('buy');
   const [copiedLink, setCopiedLink] = useState(false);
 
   // Delivery Pincode state
@@ -70,9 +74,10 @@ const ProductDetailPage = () => {
         if (res.success) {
           setProduct(res.data);
           setRelated(res.related || []);
-          setSelectedSize(res.data.sizes?.[0]?.name || 'M');
+          setSelectedSize(null);
           setSelectedColorIdx(0);
           setSelectedImageIdx(0);
+          setIsSizeModalOpen(false);
 
           const revRes = await api.getReviews({ productId: res.data.id });
           if (revRes.success) setReviews(revRes.data);
@@ -89,14 +94,21 @@ const ProductDetailPage = () => {
 
   const currentColor = product?.colors?.[selectedColorIdx] || product?.colors?.[0] || {};
 
+  const sizeOptions = useMemo(
+    () => getProductSizeOptions(product, currentColor?.name),
+    [product, currentColor?.name]
+  );
+
   // Find exact matching variant for the selected color + size combination
   const currentVariant = useMemo(() => {
     if (!product?.variants || product.variants.length === 0) return null;
-    const byColorAndSize = product.variants.find(v => 
-      v.color?.toLowerCase() === currentColor.name?.toLowerCase() &&
-      v.size?.toLowerCase() === selectedSize?.toLowerCase()
-    );
-    if (byColorAndSize) return byColorAndSize;
+    if (selectedSize) {
+      const byColorAndSize = product.variants.find(v =>
+        v.color?.toLowerCase() === currentColor.name?.toLowerCase() &&
+        v.size?.toLowerCase() === selectedSize?.toLowerCase()
+      );
+      if (byColorAndSize) return byColorAndSize;
+    }
     const byColor = product.variants.find(v => v.color?.toLowerCase() === currentColor.name?.toLowerCase());
     return byColor || product.variants[0];
   }, [product?.variants, currentColor, selectedSize]);
@@ -162,32 +174,52 @@ const ProductDetailPage = () => {
     );
   }
 
-  const handleAddToCart = () => {
-    if (!selectedSize) {
-      alert('Please select a size first.');
-      return;
-    }
+  const executeCartAction = (sizeName, goToCheckout) => {
+    const matchedVar = product?.variants?.find(
+      (v) =>
+        v.color?.toLowerCase() === currentColor.name?.toLowerCase() &&
+        v.size?.toLowerCase() === sizeName?.toLowerCase()
+    ) || currentVariant;
+
     addToCart(
-      { ...product, price: displayPrice, mrp: displayMrp, discount: displayDiscount, sku: currentVariant?.sku || product.sku },
+      {
+        ...product,
+        price: matchedVar?.price || product.price,
+        mrp: matchedVar?.mrp || product.mrp,
+        discount: matchedVar?.discount || product.discount,
+        sku: matchedVar?.sku || product.sku
+      },
       currentColor.name || 'Standard',
-      selectedSize,
+      sizeName,
       1
     );
+
+    if (goToCheckout) {
+      setIsDrawerOpen(false);
+      if (!user) {
+        openAuthModal({
+          step: 'login',
+          message: 'Please log in or sign in to continue to Checkout.',
+          onSuccess: () => navigate('/checkout')
+        });
+      } else {
+        navigate('/checkout');
+      }
+    }
+  };
+
+  const handleAddToCart = () => {
+    if (!selectedSize) {
+      setSizeModalMode('cart');
+      setIsSizeModalOpen(true);
+      return;
+    }
+    executeCartAction(selectedSize, false);
   };
 
   const handleBuyNow = () => {
-    if (!selectedSize) {
-      alert('Please select a size first.');
-      return;
-    }
-    addToCart(
-      { ...product, price: displayPrice, mrp: displayMrp, discount: displayDiscount, sku: currentVariant?.sku || product.sku },
-      currentColor.name || 'Standard',
-      selectedSize,
-      1
-    );
-    setIsDrawerOpen(false);
-    navigate('/checkout');
+    setSizeModalMode('buy');
+    setIsSizeModalOpen(true);
   };
 
   const handleCheckPincode = async (e) => {
@@ -239,7 +271,7 @@ const ProductDetailPage = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
 
             {/* LEFT: Single Image Product Gallery Carousel */}
-            <div className="lg:col-span-7 sticky top-24">
+            <div className="lg:col-span-7 lg:sticky lg:top-24">
 
               <div
                 className="w-full relative aspect-[3/4] sm:aspect-[4/5] rounded-none bg-[#F7F8FA] select-none overflow-hidden group"
@@ -486,6 +518,10 @@ const ProductDetailPage = () => {
                         onClick={() => {
                           setSelectedColorIdx(idx);
                           setSelectedImageIdx(0);
+                          const nextOptions = getProductSizeOptions(product, c.name);
+                          if (selectedSize && !nextOptions.some((o) => o.name === selectedSize && o.available)) {
+                            setSelectedSize(null);
+                          }
                         }}
                         className={`w-[52px] h-[68px] rounded-none overflow-hidden relative transition-all ${idx === selectedColorIdx
                             ? 'border-[1.5px] border-[#282C3F] p-[1.5px]'
@@ -509,7 +545,7 @@ const ProductDetailPage = () => {
                 </div>
               )}
 
-              {/* Product Size Selection Options (S, M, L, XL, XXL, XXXL) */}
+              {/* Product Size Selection Options */}
               <div className="space-y-3 mt-6">
                 <div className="flex justify-between items-center text-[14px]">
                   <span className="font-bold text-[#121212]">
@@ -517,26 +553,51 @@ const ProductDetailPage = () => {
                   </span>
                   <button
                     onClick={() => setIsSizeGuideOpen(true)}
-                    className="text-[#242F66] font-bold text-[13px] hover:underline cursor-pointer"
+                    className="text-[#242F66] font-bold text-[13px] underline hover:text-[#1a234f] cursor-pointer"
                   >
                     Size Guide
                   </button>
                 </div>
 
-                <div className="flex items-center gap-[12px] flex-wrap">
-                  {MANDATORY_SIZES.map((size) => (
-                    <button
-                      key={size}
-                      type="button"
-                      onClick={() => setSelectedSize(size)}
-                      className={`w-[60px] h-[38px] flex items-center justify-center text-[14px] rounded-none transition-all select-none ${
-                        selectedSize === size
-                          ? 'border-2 border-[#242f66] text-[#242f66] font-bold bg-white shadow-xs'
-                          : 'border border-[#b8b9bf] text-[#242f66] bg-white hover:border-[#242f66] font-medium'
-                      }`}
-                    >
-                      {size}
-                    </button>
+                <div className="grid grid-cols-5 sm:flex sm:flex-wrap items-start gap-[10px] sm:gap-[12px]">
+                  {sizeOptions.map((opt) => (
+                    <div key={opt.name} className="flex flex-col items-center">
+                      {!opt.available ? (
+                        <>
+                          <button
+                            type="button"
+                            disabled
+                            aria-disabled="true"
+                            className="relative w-full sm:w-[64px] h-[40px] flex items-center justify-center text-[14px] text-[#A8ACB8] border border-[#D8DAE0] bg-white rounded-none cursor-not-allowed select-none"
+                          >
+                            <span>{opt.name}</span>
+                            <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-[#9CA3AF]" />
+                          </button>
+                          <span className="text-[11px] font-medium text-[#D32F2F] mt-1 leading-tight">
+                            Sold Out
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedSize(opt.name)}
+                            className={`w-full sm:w-[64px] h-[40px] flex items-center justify-center text-[14px] rounded-none transition-all select-none cursor-pointer ${
+                              selectedSize === opt.name
+                                ? 'border-2 border-[#242f66] text-[#242f66] font-bold bg-[#F5F7FF] shadow-xs'
+                                : 'border border-[#b8b9bf] text-[#242f66] bg-white hover:border-[#242f66] font-medium'
+                            }`}
+                          >
+                            {opt.name}
+                          </button>
+                          {opt.stockLeft && (
+                            <span className="text-[11px] font-medium text-[#D32F2F] mt-1 leading-tight">
+                              {opt.stockLeft} left
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </div>
                   ))}
                 </div>
               </div>
@@ -740,6 +801,21 @@ const ProductDetailPage = () => {
         </StorefrontContainer>
       </div>
 
+      <SelectSizeModal
+        isOpen={isSizeModalOpen}
+        onClose={() => setIsSizeModalOpen(false)}
+        product={product}
+        selectedColor={currentColor?.name}
+        initialSize={selectedSize}
+        mode={sizeModalMode}
+        onConfirm={(chosenSize) => {
+          setSelectedSize(chosenSize);
+          setIsSizeModalOpen(false);
+          executeCartAction(chosenSize, sizeModalMode === 'buy');
+        }}
+        onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
+      />
+
       <SizeGuideModal
         isOpen={isSizeGuideOpen}
         onClose={() => setIsSizeGuideOpen(false)}
@@ -750,8 +826,8 @@ const ProductDetailPage = () => {
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
         <div className="flex flex-col shrink-0">
           <div className="flex items-baseline gap-1">
-            <span className="text-base font-bold text-[#212121]">₹{product.price}</span>
-            {product.mrp && <span className="text-[11px] text-[#666875] line-through">₹{product.mrp}</span>}
+            <span className="text-base font-bold text-[#212121]">₹{displayPrice}</span>
+            {displayMrp && <span className="text-[11px] text-[#666875] line-through">₹{displayMrp}</span>}
           </div>
           <span className="text-[10px] text-[#00B852] font-semibold">
             {selectedSize ? `Size: ${selectedSize}` : 'Free Delivery'}

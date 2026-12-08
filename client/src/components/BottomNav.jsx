@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Grid, Search, Heart, User } from 'lucide-react';
+import { Home, Sparkles, User, Wand2, Zap } from 'lucide-react';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 
@@ -23,69 +23,50 @@ const BottomNav = ({ onOpenSearch }) => {
 
   return (
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
-      <div className="grid grid-cols-5 h-14 items-center">
+      <div className="grid grid-cols-3 h-14 items-center">
         {/* 1. Home */}
         <Link
           to="/"
-          className={`flex flex-col items-center justify-center h-full transition-colors ${
-            isActive('/') ? 'text-[#242F66]' : 'text-gray-500 hover:text-gray-900'
-          }`}
+          className={`flex flex-col items-center justify-center h-full transition-colors ${isActive('/') ? 'text-[#242F66]' : 'text-[#757575] hover:text-[#121212]'
+            }`}
         >
-          <Home className={`w-5 h-5 ${isActive('/') ? 'stroke-[2.5]' : 'stroke-2'}`} />
-          <span className="text-[10px] font-semibold mt-0.5">Home</span>
+          <Home className={`w-5 h-5 ${isActive('/') ? 'stroke-[2.5] text-[#242F66]' : 'stroke-[1.8] text-[#757575]'}`} />
+          <span className={`text-[11px] font-medium mt-0.5 ${isActive('/') ? 'text-[#242F66] font-semibold' : 'text-[#757575]'}`}>
+            Home
+          </span>
         </Link>
 
-        {/* 2. Shop / Categories */}
+        {/* 2. Category */}
         <Link
           to="/shop"
-          className={`flex flex-col items-center justify-center h-full transition-colors ${
-            isActive('/shop') || isActive('/men') ? 'text-[#242F66]' : 'text-gray-500 hover:text-gray-900'
-          }`}
+          className={`flex flex-col items-center justify-center h-full transition-colors ${isActive('/shop') || isActive('/men') ? 'text-[#242F66]' : 'text-[#757575] hover:text-[#121212]'
+            }`}
         >
-          <Grid className={`w-5 h-5 ${isActive('/shop') || isActive('/men') ? 'stroke-[2.5]' : 'stroke-2'}`} />
-          <span className="text-[10px] font-semibold mt-0.5">Categories</span>
+          <Sparkles className={`w-5 h-5 ${isActive('/shop') || isActive('/men') ? 'stroke-[2.5] text-[#242F66]' : 'stroke-[1.8] text-[#757575]'}`} />
+          <span className={`text-[11px] font-medium mt-0.5 ${isActive('/shop') || isActive('/men') ? 'text-[#242F66] font-semibold' : 'text-[#757575]'}`}>
+            Category
+          </span>
         </Link>
 
-        {/* 3. Search Trigger */}
-        <button
-          onClick={onOpenSearch}
-          className="flex flex-col items-center justify-center h-full text-gray-500 hover:text-[#242F66] transition-colors"
-          aria-label="Search"
-        >
-          <Search className="w-5 h-5 stroke-2" />
-          <span className="text-[10px] font-semibold mt-0.5">Search</span>
-        </button>
-
-        {/* 4. Wishlist */}
-        <Link
-          to="/wishlist"
-          className={`relative flex flex-col items-center justify-center h-full transition-colors ${
-            isActive('/wishlist') ? 'text-[#242F66]' : 'text-gray-500 hover:text-gray-900'
-          }`}
-        >
-          <div className="relative">
-            <Heart className={`w-5 h-5 ${isActive('/wishlist') ? 'stroke-[2.5]' : 'stroke-2'}`} />
-            {wishlistCount > 0 && (
-              <span className="absolute -top-1 -right-2 bg-[#D9232D] text-white text-[9px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center">
-                {wishlistCount}
-              </span>
-            )}
-          </div>
-          <span className="text-[10px] font-semibold mt-0.5">Wishlist</span>
-        </Link>
-
-        {/* 5. Account / Profile */}
+        {/* 3. My Account with New Badge */}
         <button
           onClick={() => {
             if (!user) setIsAuthModalOpen(true);
             else navigate('/account');
           }}
-          className={`flex flex-col items-center justify-center h-full transition-colors ${
-            isActive('/account') ? 'text-[#242F66]' : 'text-gray-500 hover:text-gray-900'
-          }`}
+          className={`flex flex-col items-center justify-center h-full transition-colors relative ${isActive('/account') ? 'text-[#242F66]' : 'text-[#757575] hover:text-[#121212]'
+            }`}
         >
-          <User className={`w-5 h-5 ${isActive('/account') ? 'stroke-[2.5]' : 'stroke-2'}`} />
-          <span className="text-[10px] font-semibold mt-0.5">{user ? 'Account' : 'Login'}</span>
+          <div className="relative flex items-center justify-center">
+            <User className={`w-5 h-5 ${isActive('/account') ? 'stroke-[2.5] text-[#242F66]' : 'stroke-[1.8] text-[#757575]'}`} />
+            <Zap className="w-2.5 h-2.5 fill-amber-400 text-amber-500 absolute -top-1 -left-1" />
+            <span className="absolute -top-2.5 -right-6 bg-[#1A1E31] text-white text-[7.5px] font-bold px-1.5 py-[1px] rounded-full uppercase tracking-tight leading-none shadow-xs">
+              New
+            </span>
+          </div>
+          <span className={`text-[11px] font-medium mt-0.5 ${isActive('/account') ? 'text-[#242F66] font-semibold' : 'text-[#757575]'}`}>
+            My Account
+          </span>
         </button>
       </div>
     </nav>

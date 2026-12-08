@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Star, ShoppingBag, Check } from 'lucide-react';
+import { Heart, Star, ShoppingBag, Check, Sparkles } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { getProductSizeOptions } from '../utils/sizeUtils';
 
 const ProductCard = ({ product }) => {
   if (!product) return null;
@@ -16,6 +17,7 @@ const ProductCard = ({ product }) => {
   const [addedSize, setAddedSize] = useState(null);
 
   const currentColor = product.colors?.[activeColorIdx] || product.colors?.[0] || {};
+  const sizeOptions = getProductSizeOptions(product, currentColor?.name);
   const isWishlisted = isInWishlist(product.id);
 
   // Flip to secondary image on hover
@@ -23,11 +25,13 @@ const ProductCard = ({ product }) => {
     ? (currentColor.secondaryImage || product.secondaryImage)
     : (currentColor.image || product.image);
 
-  const handleQuickAdd = (e, size) => {
+  const handleQuickAdd = (e, sizeOption) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product, currentColor.name || 'Standard', size.name, 1);
-    setAddedSize(size.name);
+    const sizeName = typeof sizeOption === 'string' ? sizeOption : sizeOption?.name;
+    if (!sizeName || sizeOption?.available === false) return;
+    addToCart(product, currentColor.name || 'Standard', sizeName, 1);
+    setAddedSize(sizeName);
     setTimeout(() => {
       setAddedSize(null);
       setShowQuickSizes(false);
@@ -91,9 +95,35 @@ const ProductCard = ({ product }) => {
           />
         </button>
 
-        {/* Rating Badge on Image matching Nobero exact styling */}
+        {/* On Mobile: Bottom Bar with Rating & Quick Add matching reference screenshot */}
+        {!showQuickSizes && (
+          <div className="lg:hidden absolute inset-x-0 bottom-0 z-10 bg-[#1D2132]/90 backdrop-blur-[2px] text-white h-7 px-2 flex items-center justify-between">
+            {product.rating ? (
+              <div className="flex items-center gap-1 text-[10px] font-semibold text-gray-200">
+                <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                <span>{product.rating.toFixed(1)}</span>
+                <span className="text-gray-400">|</span>
+                <span className="text-gray-300">{product.reviewCount || 1}</span>
+              </div>
+            ) : <div />}
+
+            <button
+              type="button"
+              onClick={() => setShowQuickSizes(true)}
+              className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white active:scale-95 transition-transform"
+            >
+              <ShoppingBag className="w-3 h-3" /> Quick Add
+            </button>
+
+            <div className="w-5 h-5 rounded-full bg-black/60 flex items-center justify-center">
+              <Sparkles className="w-2.5 h-2.5 text-white" />
+            </div>
+          </div>
+        )}
+
+        {/* On Desktop: Standard Rating Badge on Image */}
         {product.rating && (
-          <div className="absolute bottom-1.5 left-1.5 z-10 bg-white/80 backdrop-blur-[2px] px-1.5 py-0.5 rounded-none text-[11px] font-semibold text-[#242F66] flex items-center gap-1 border border-white/60">
+          <div className="hidden lg:flex absolute bottom-1.5 left-1.5 z-10 bg-white/80 backdrop-blur-[2px] px-1.5 py-0.5 rounded-none text-[11px] font-semibold text-[#242F66] items-center gap-1 border border-white/60">
             <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
             <span>{product.rating.toFixed(1)}</span>
             <span className="text-[#666875] font-normal">|</span>
@@ -111,26 +141,34 @@ const ProductCard = ({ product }) => {
             <span>Select Size:</span>
             <button onClick={() => setShowQuickSizes(false)} className="text-gray-400 hover:text-black">✕</button>
           </div>
-          <div className="flex items-center gap-1">
-            {['S', 'M', 'L', 'XL', 'XXL', 'XXXL'].map((sizeName) => {
+          <div className="flex items-center gap-1 flex-wrap">
+            {sizeOptions.map((opt) => {
               return (
                 <button
-                  key={sizeName}
-                  onClick={(e) => handleQuickAdd(e, sizeName)}
-                  className={`flex-1 py-1 text-[10px] font-bold rounded-none border transition-all ${
-                    addedSize === sizeName
+                  key={opt.name}
+                  type="button"
+                  disabled={!opt.available}
+                  onClick={(e) => handleQuickAdd(e, opt)}
+                  title={!opt.available ? `${opt.name} - Sold Out` : `Add size ${opt.name}`}
+                  className={`relative flex-1 min-w-[28px] py-1 text-[10px] font-bold rounded-none border transition-all ${
+                    !opt.available
+                      ? 'bg-gray-50 text-gray-400 border-gray-200 cursor-not-allowed'
+                      : addedSize === opt.name
                       ? 'bg-emerald-600 text-white border-emerald-600'
-                      : 'bg-white hover:bg-[#282C3F] hover:text-white border-gray-300 text-[#212121]'
+                      : 'bg-white hover:bg-[#282C3F] hover:text-white border-gray-300 text-[#212121] cursor-pointer'
                   }`}
                 >
-                  {addedSize === sizeName ? <Check className="w-3 h-3 mx-auto" /> : sizeName}
+                  {addedSize === opt.name ? <Check className="w-3 h-3 mx-auto" /> : opt.name}
+                  {!opt.available && (
+                    <span className="absolute inset-x-0.5 top-1/2 h-[1px] bg-gray-400" />
+                  )}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Quick Add Hover Trigger with Sharp Edges */}
+        {/* Desktop Quick Add Hover Trigger with Sharp Edges */}
         {!showQuickSizes && (
           <button
             onClick={() => setShowQuickSizes(true)}

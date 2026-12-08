@@ -37,12 +37,19 @@ const MatchTheMood = () => {
   return (
     <section className="py-6 sm:py-10 bg-white">
       <StorefrontContainer>
-        {/* Section Heading matching Nobero exact styling: Match The Mood / Everyday Bestsellers centered */}
-        <div className="text-center mb-5 sm:mb-8">
-          <h2 className="text-xl sm:text-2xl lg:text-[26px] font-bold text-[#1A1E31] font-sans tracking-tight">
+        {/* Mobile Heading: Left-aligned MATCH THE MOOD (Exact Nobero mobile layout) */}
+        <div className="lg:hidden text-left mb-3 px-1">
+          <h2 className="text-[14px] font-bold text-[#1A1E31] uppercase tracking-[0.06em]">
+            MATCH THE MOOD
+          </h2>
+        </div>
+
+        {/* Desktop Heading: Centered with subtitle */}
+        <div className="hidden lg:block text-center mb-8">
+          <h2 className="text-2xl lg:text-[26px] font-bold text-[#1A1E31] font-sans tracking-tight">
             Match The Mood
           </h2>
-          <p className="text-xs sm:text-sm text-[#666875] mt-1 font-normal">
+          <p className="text-sm text-[#666875] mt-1 font-normal">
             Everyday Bestsellers
           </p>
         </div>

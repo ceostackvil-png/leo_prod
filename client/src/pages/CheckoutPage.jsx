@@ -8,7 +8,8 @@ import {
   Tag,
   CheckCircle2,
   Lock,
-  ArrowRight
+  ArrowRight,
+  Trash2
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -30,9 +31,10 @@ const CheckoutPage = () => {
     shippingFee,
     finalTotal,
     appliedCoupon,
+    removeFromCart,
     clearCart
   } = useCart();
-  const { user } = useAuth();
+  const { user, openAuthModal } = useAuth();
 
   const [formData, setFormData] = useState({
     fullName: user?.name || '',
@@ -43,6 +45,20 @@ const CheckoutPage = () => {
     state: user?.addresses?.[0]?.state || 'Karnataka',
     pincode: user?.addresses?.[0]?.pincode || '',
   });
+
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        fullName: prev.fullName || user.name || '',
+        email: prev.email || user.email || '',
+        phone: prev.phone || user.phone || '',
+        addressLine: prev.addressLine || user.addresses?.[0]?.addressLine || '',
+        city: prev.city || user.addresses?.[0]?.city || '',
+        state: prev.state || user.addresses?.[0]?.state || 'Karnataka',
+        pincode: prev.pincode || user.addresses?.[0]?.pincode || '',
+      }));
+    }
+  }, [user]);
 
   const [paymentMethod, setPaymentMethod] = useState('upi');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -119,6 +135,13 @@ const CheckoutPage = () => {
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
     setPaymentError('');
+    if (!user) {
+      openAuthModal({
+        step: 'login',
+        message: 'Please log in or sign in to complete your order.'
+      });
+      return;
+    }
     if (!formData.fullName || !formData.phone || !formData.addressLine || !formData.pincode) {
       alert('Please fill out all mandatory shipping fields.');
       return;
@@ -251,6 +274,22 @@ const CheckoutPage = () => {
         {paymentError && (
           <div className="mb-6 p-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold rounded-lg">
             {paymentError}
+          </div>
+        )}
+
+        {!user && (
+          <div className="mb-6 p-4 bg-[#F5F7FF] border border-[#242F66]/20 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-[#121212]">Sign in or Log in to complete your order</p>
+              <p className="text-xs text-zinc-600">Sign in to auto-fill your saved address &amp; track your order live.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => openAuthModal({ step: 'login', message: 'Please log in or sign in to continue Checkout.' })}
+              className="bg-[#242F66] hover:bg-[#1a234f] text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-none shrink-0 cursor-pointer"
+            >
+              Log In / Sign In
+            </button>
           </div>
         )}
 
@@ -404,18 +443,30 @@ const CheckoutPage = () => {
           </div>
 
           {/* RIGHT: Order Summary */}
-          <div className="lg:col-span-5 bg-white rounded-none p-6 border border-zinc-200 shadow-xs space-y-4 sticky top-24">
+          <div className="lg:col-span-5 bg-white rounded-none p-6 border border-zinc-200 shadow-xs space-y-4 lg:sticky lg:top-24">
             <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-900 pb-3 border-b border-zinc-100">
-              Order Summary ({items.length} Items)
+              Order Summary ({items.length} {items.length === 1 ? 'Item' : 'Items'})
             </h3>
 
             {/* Items list */}
             <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
               {items.map((item) => (
-                <div key={item.id} className="flex gap-3 text-xs">
-                  <img src={item.image} alt="" className="w-14 h-18 object-cover rounded-none bg-zinc-100 shrink-0" />
+                <div key={item.id} className="flex gap-3 text-xs items-start">
+                  <img src={item.image} alt={item.title} className="w-14 h-18 object-cover rounded-none bg-zinc-100 shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-zinc-900 truncate">{item.title}</p>
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-semibold text-zinc-900 truncate">{item.title}</p>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(item.id)}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-rose-600 transition-colors shrink-0 cursor-pointer"
+                        title="Remove item"
+                        aria-label={`Remove ${item.title}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove</span>
+                      </button>
+                    </div>
                     <p className="text-[11px] text-zinc-500">Size: {item.size} • {item.color} • Qty: {item.quantity}</p>
                     <p className="font-bold text-zinc-900 mt-1">₹{item.price * item.quantity}</p>
                   </div>

@@ -152,7 +152,7 @@ const Navbar = () => {
         {/* 2. Main Navigation Bar (Clean Nobero Layout: Logo Far Left -> Categories -> Search & Icons Right) */}
         <div className="border-b border-[#E5E7EB] bg-white">
           <div className="w-[94%] sm:w-[92%] lg:w-[90%] xl:w-[89%] 2xl:w-[88.5%] mx-auto max-w-[1780px]">
-            <div className="flex items-center justify-between h-[60px] lg:h-[70px]">
+            <div className="relative flex items-center justify-between h-[60px] lg:h-[70px]">
               
               {/* Left Section on Desktop, Left Hamburger on Mobile */}
               <div className="flex items-center lg:shrink-0">
@@ -177,14 +177,14 @@ const Navbar = () => {
                 </div>
               </div>
 
-              {/* Mobile Centered Brand Logo (Exactly matching Nobero mobile reference) */}
-              <div className="flex-1 lg:hidden flex justify-center items-center">
+              {/* Mobile Centered Brand Logo (Stacked emblem & name matching Nobero mobile reference) */}
+              <div className="lg:hidden absolute left-1/2 -translate-x-1/2 flex justify-center items-center pointer-events-auto">
                 <Link
                   to="/"
                   onClick={() => setSelectedCatId(null)}
                   className="flex items-center justify-center hover:opacity-90 transition-opacity"
                 >
-                  <BrandLogo variant="light" subtitle="THE KING" size="sm" />
+                  <BrandLogo variant="light" subtitle="THE KING" size="sm" stackedOnMobile={true} />
                 </Link>
               </div>
 
@@ -348,10 +348,10 @@ const Navbar = () => {
                   </div>
                 </div>
 
-                {/* Wishlist Icon */}
+                {/* Wishlist Icon (Desktop Only - Mobile accesses from BottomNav & Drawer) */}
                 <Link
                   to="/wishlist"
-                  className="relative p-1.5 text-[#121212] hover:text-black transition-colors flex items-center justify-center"
+                  className="relative p-1.5 text-[#121212] hover:text-black transition-colors hidden lg:flex items-center justify-center"
                   aria-label="Wishlist"
                 >
                   <Heart className="w-[21px] h-[21px] text-[#121212] stroke-[1.8]" />
@@ -376,14 +376,14 @@ const Navbar = () => {
                   )}
                 </button>
 
-                {/* Far Right Trust / Partner Quality Badge (matching Nobero header) */}
+                {/* Far Right Trust / Partner Quality Badge (matching Nobero header on both mobile & desktop) */}
                 <div
-                  className="hidden 2xl:flex items-center justify-center border border-[#D8C28A] bg-[#FFFBF0] w-[34px] h-[34px] p-0.5 shadow-sm select-none"
+                  className="flex items-center justify-center border border-[#D8C28A] bg-[#FFFBF0] w-[26px] h-[26px] sm:w-[30px] sm:h-[30px] 2xl:w-[34px] 2xl:h-[34px] p-0.5 shadow-2xs select-none ml-0.5 sm:ml-1"
                   title="LEO Premium Assurance"
                 >
                   <div className="w-full h-full flex flex-col items-center justify-center text-center leading-none">
-                    <span className="text-[7.5px] font-black text-[#8B6E32] tracking-wider uppercase">LEO</span>
-                    <span className="text-[5.5px] font-bold text-[#A6894C] tracking-tighter">PRIME</span>
+                    <span className="text-[6.5px] sm:text-[7.5px] font-black text-[#8B6E32] tracking-wider uppercase">LEO</span>
+                    <span className="text-[5px] sm:text-[5.5px] font-bold text-[#A6894C] tracking-tighter">PRIME</span>
                   </div>
                 </div>
               </div>

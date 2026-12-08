@@ -18,6 +18,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 
 const AVAILABLE_COUPONS = [
   {
@@ -74,6 +75,7 @@ const CartDrawer = () => {
   } = useCart();
 
   const navigate = useNavigate();
+  const { user, openAuthModal } = useAuth();
 
   // Live ticking countdown: e.g. 05h : 44m : 57s
   const [timeLeft, setTimeLeft] = useState(5 * 3600 + 44 * 60 + 57);
@@ -153,7 +155,15 @@ const CartDrawer = () => {
 
   const handleProceedBuy = () => {
     setIsDrawerOpen(false);
-    navigate('/checkout');
+    if (!user) {
+      openAuthModal({
+        step: 'login',
+        message: 'Please log in or sign in to continue to Checkout.',
+        onSuccess: () => navigate('/checkout')
+      });
+    } else {
+      navigate('/checkout');
+    }
   };
 
   const b2g10Savings = potentialB2G10Discount || Math.round(subtotal * 0.1) || 279;

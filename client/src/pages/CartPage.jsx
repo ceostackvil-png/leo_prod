@@ -17,6 +17,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import StorefrontContainer from '../components/StorefrontContainer';
 import ProductCard from '../components/ProductCard';
 import { api } from '../services/api';
@@ -74,6 +75,7 @@ const CartPage = () => {
   } = useCart();
 
   const navigate = useNavigate();
+  const { user, openAuthModal } = useAuth();
   const [recommended, setRecommended] = useState([]);
 
   // Live ticking countdown
@@ -629,7 +631,17 @@ const CartPage = () => {
               </div>
             </div>
             <button
-              onClick={() => navigate('/checkout')}
+              onClick={() => {
+                if (!user) {
+                  openAuthModal({
+                    step: 'login',
+                    message: 'Please log in or sign in to continue to Checkout.',
+                    onSuccess: () => navigate('/checkout')
+                  });
+                } else {
+                  navigate('/checkout');
+                }
+              }}
               className="flex-1 bg-[#1e2b58] hover:bg-[#162144] text-white font-bold py-3 sm:py-3.5 px-6 rounded-none text-sm tracking-wide transition-all shadow-sm text-center active:scale-[0.99]"
             >
               Proceed to Buy

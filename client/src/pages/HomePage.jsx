@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import MobileCategoryStrip from '../components/MobileCategoryStrip';
 import HeroSlider from '../components/HeroSlider';
 import MatchTheMood from '../components/MatchTheMood';
 import ShopByCollection from '../components/ShopByCollection';
@@ -45,6 +46,9 @@ const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-white">
+      {/* Mobile Top Category Navigation Strip (Only on mobile view directly below header) */}
+      <MobileCategoryStrip />
+
       {/* 1. Main Hero Merchandising Carousel */}
       <HeroSlider banners={banners} />
 
